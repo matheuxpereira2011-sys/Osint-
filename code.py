@@ -1,60 +1,95 @@
 import os
 import time
-import subprocess
 import random
+import subprocess
 
-# Mensagem principal
-msg = "Você foi hackeado pela SubSociety"
+# ==========================================
+# CONFIGURACOES
+# ==========================================
+
+TITULO = "SubSociety"
+INTERVALO = 1  # segundos entre notificacoes
+
+MENSAGENS = [
+    "Hacked by SubSociety",
+  
+]
+
+
+# ==========================================
+# TELA PRINCIPAL
+# ==========================================
 
 def show_hack_screen():
-    """Mostra a mensagem de hackeado na tela do Termux"""
-    os.system('clear')
-    print("\n" * 10)
-    print("╔══════════════════════════════════╗")
-    print("║                                  ║")
-    print(f"║   {msg}   ║")
-    print("║                                  ║")
-    print("╚══════════════════════════════════╝")
-    print("\n\nIniciando ataque...")
-    time.sleep(2)
+    os.system("clear")
 
-def set_max_volume():
-    """Define o volume do sistema para o máximo possível"""
-    try:
-        # Define o volume de notificação para o máximo (15 é o usual no Android)
-        subprocess.run(['am', 'volume', '-s', '3', '15'])
-        # Define o volume de alerta para o máximo
-        subprocess.run(['am', 'volume', '-s', '4', '15'])
-        print("Volume definido para o máximo!")
-    except Exception as e:
-        print(f"Erro ao definir volume: {e}")
+    print("\n" * 3)
+    print("╔══════════════════════════════════════╗")
+    print("║                                      ║")
+    print("// hackeado pela SubSociety║")
+    print("║                                      ║")
+    print("║                                      ║")
+    print("║                                      ║")
+    print("╚══════════════════════════════════════╝")
+
+    
+
+
+# ==========================================
+# VOLUME
+# ==========================================
+
+
+
+# ==========================================
+# NOTIFICACOES
+# ==========================================
 
 def send_notifications():
-    """Envia notificações infinitas com som alto"""
+    contador = 0
+
+    
     while True:
-        # Gera uma mensagem aleatória para parecer mais realista
-        messages = [
-            "SubSociety tem acesso à sua câmera",
-            "Seus dados estão sendo enviados...",
-            "Pagamento necessário: $500 BTC",
-            "Você foi hackeado pela SubSociety",
-            "Tudo apagado.",
-            "Olhando para você..."
-        ]
-        random_msg = random.choice(messages)
-        
-        # Envia notificação via termux-notification
-        # O parâmetro '--priority' alta garante que o som seja tocado
-        subprocess.run(['termux-notification', 
-                        '--title', 'SubSociety', 
-                        '--content', random_msg, 
-                        '--priority', 'high',
-                        '--ongoing', 'true'])
-        
-        # Pequena pausa entre notificações para não travar o celular
-        time.sleep(1)
+        mensagem = random.choice(MENSAGENS)
+
+        resultado = subprocess.run(
+            [
+                "termux-notification",
+                "--title", TITULO,
+                "--content", mensagem
+            ],
+            capture_output=True,
+            text=True
+        )
+
+        if resultado.returncode == 0:
+            contador += 1
+            print(f"[{contador}] Notificacao enviada: {mensagem}")
+        else:
+            print("[ERRO] Falha ao enviar notificacao.")
+            print(resultado.stderr)
+
+            break
+
+        time.sleep(INTERVALO)
+
+
+# ==========================================
+# PROGRAMA PRINCIPAL
+# ==========================================
+
+def main():
+    try:
+        show_hack_screen()
+        set_volume()
+        send_notifications()
+
+    except KeyboardInterrupt:
+        print("\n\n[OK] Simulacao encerrada.")
+
+    except Exception as erro:
+        print(f"\n[ERRO] {erro}")
+
 
 if __name__ == "__main__":
-    show_hack_screen()
-    set_max_volume()
-    send_notifications()
+    main()
