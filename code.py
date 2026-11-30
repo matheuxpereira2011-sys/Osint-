@@ -81,7 +81,6 @@ def send_notifications():
 def main():
     try:
         show_hack_screen()
-        set_volume()
         send_notifications()
 
     except KeyboardInterrupt:
